@@ -127,9 +127,26 @@ MEDIA_ROOT = BASE_DIR / 'media'
 AUTH_USER_MODEL = 'accounts.User'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
+GMAIL_USER = os.getenv('GMAIL_USER')
+APP_PASSWORD = os.getenv('APP_PASSWORD')
+if GMAIL_USER:
+    MAILERS = {
     'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS':{
+            'host':'smtp.gmail.com',
+            'port':587,
+            'user_tls':True,
+            'username':GMAIL_USER,
+            'password':APP_PASSWORD,
+            'timeout':10
+        },
     },
 }
+    DEFAULT_FROM_USER = GMAIL_USER
+else:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }

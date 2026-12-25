@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}register{% endblock title %}
+
+{% block content %}
+{% if error %}
+<p>
+    {{error}}
+</p>{% endif %}
+<form method="post">
+    {% csrf_token %}
+    <p>
+        <span>username</span>
+        <input type="text" name="username" id="">
+    </p>
+    <p>
+        <span>Email</span>
+        <input type="email" name="email" id="">
+    </p>
+    <p>
+        <span>password</span>
+        <input type="password" name="password" id="">
+    </p>
+    <p>
+        <span>confirm password</span>
+        <input type="password" name="password2" id="">
+    </p>
+    <button type="submit">register</button>
+    
+</form>
+<p>you have accout <a href="{% url "login" %}">login</a></p>
+{% endblock content %}

@@ -1,0 +1,25 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock title %}</title>
+</head>
+<body>
+    <header>
+        {% if request.user.is_authenticated %}
+        <p>username: {{request.user.username}}</p>
+       <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">logout</button>
+        </form>
+        {% else %}
+        <a href="{% url "register" %}">register</a>
+        <a href="{% url "login" %}">login</a>
+
+        {% endif %}
+    </header>
+    {% block content %}{% endblock content %}
+</body>
+</html>
