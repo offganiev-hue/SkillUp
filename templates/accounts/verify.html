@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Verify Email{% endblock title %}
+
+{% block content %}
+{% if error %}
+<p>
+    {{error}}
+{% endif %}
+<form method="post">
+    {% csrf_token %}
+    <input type="text" name="code">
+    <button type="submit">Verify Email</button>
+</form>
+<form action="{% url "resend" pk %}" method="post">
+    {% csrf_token %}
+    <button type="submit">Resend Code</button>
+</form>
+{% endblock content %}

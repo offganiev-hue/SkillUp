@@ -136,14 +136,14 @@ if GMAIL_USER:
         'OPTIONS':{
             'host':'smtp.gmail.com',
             'port':587,
-            'user_tls':True,
+            'use_tls':True,
             'username':GMAIL_USER,
             'password':APP_PASSWORD,
             'timeout':10
         },
     },
 }
-    DEFAULT_FROM_USER = GMAIL_USER
+    DEFAULT_FROM_EMAIL = GMAIL_USER
 else:
     MAILERS = {
         'default': {

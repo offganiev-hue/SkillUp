@@ -11,19 +11,19 @@
     {% csrf_token %}
     <p>
         <span>username</span>
-        <input type="text" name="username" id="">
+        <input type="text" name="username" id="" required>
     </p>
     <p>
         <span>Email</span>
-        <input type="email" name="email" id="">
+        <input type="email" name="email" id="" required>
     </p>
     <p>
         <span>password</span>
-        <input type="password" name="password" id="">
+        <input type="password" name="password" id="" required>
     </p>
     <p>
         <span>confirm password</span>
-        <input type="password" name="password2" id="">
+        <input type="password" name="password2" id="" required>
     </p>
     <button type="submit">register</button>
     
