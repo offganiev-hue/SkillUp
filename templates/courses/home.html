@@ -3,5 +3,13 @@
 {% block title %}home{% endblock title %}
 
 {% block content %}
-<h1>Home</h1>
+{% for course in courses %}
+    <div>
+        <img src="{{course.photo.url}}" alt="{{course.title}}" width="200">
+        <h2><a href="{% url 'course-detail' course.pk %}">{{ course.title }}</a></h2>
+        <p>{{ course.description }}</p>
+    </div>
+    {% empty %}
+    <p>no courses available</p>
+{% endfor %}
 {% endblock content %}

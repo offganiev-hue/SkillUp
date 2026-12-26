@@ -4,4 +4,6 @@ from .models import *
 admin.site.register(Course)
 admin.site.register(Lesson)
 admin.site.register(Review)
+admin.site.register(Category)
+
 

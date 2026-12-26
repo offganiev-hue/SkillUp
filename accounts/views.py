@@ -6,6 +6,8 @@ from django.contrib.auth import authenticate,login,logout
 from django.utils import timezone
 from datetime import timedelta
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.decorators import login_required
+from .forms import ProfileForm
 # Create your views here.
 def send_code(user):
     code = str(secrets.randbelow(900000)+100000)
@@ -38,7 +40,7 @@ def register_view(request):
                 error = 'password is not strong enough'
             if User.objects.filter(username=username).exists():
                 error = 'this username alredy teket'
-            elif User.objects.filter(email=email).exists():
+            elif User.objects.filter(email__iexact=email).exists():
                 error = 'this email alredy teket'
 
         if error:
@@ -114,7 +116,7 @@ def logout_view(request):
 def password_reset(request):
     if request.method == "POST":
         email=request.POST.get('email','').strip()
-        user = User.objects.filter(email=email).first()
+        user = User.objects.filter(email__iexact=email,is_active=True).first()
         if not user:
             error = 'no user with this email'
             return render(request,'accounts/password_reset.html',{'error':error})
@@ -145,5 +147,24 @@ def password_reset_confirm(request,pk):
             return render(request,'accounts/password_reset_confirm.html',{'error':error,'pk':pk})
         user.set_password(request.POST.get('password',''))
         user.save()
+        user.codes.all().delete()
         return redirect('login')
     return render(request,'accounts/password_reset_confirm.html',{'pk':pk})
+
+@login_required
+def profile(request):
+    return render(request,'accounts/profile.html')
+
+@login_required
+def profileEdit(request):
+    user = request.user
+
+    if request.method == 'POST':
+        form = ProfileForm(request.POST, request.FILES, instance=user)
+        if form.is_valid():
+            form.save()
+            return redirect('profile')
+    else:
+        form = ProfileForm(instance=user)
+
+    return render(request, 'accounts/profile-edit.html', {'form': form})

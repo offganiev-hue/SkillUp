@@ -2,4 +2,13 @@ from django.urls import path
 from .views import *
 urlpatterns = [
     path('',home,name='home'),
+    path('course-create/',course_create,name='course-create'),
+    path('course/<int:pk>/',course_detail,name='course-detail'),
+    path('course-update/<int:pk>/',course_update,name='course-update'),
+    path('course-delete/<int:pk>/',course_delete,name='course-delete'),
+    path('course-publish/<int:pk>/',course_publish,name='course-publish'),
+    path('lesson-create/<int:pk>/',lesson_create,name='lesson-create'),
+    path('lesson-update/<int:pk>/',lesson_update,name='lesson-update'),
+    path('lesson-delete/<int:pk>/',lesson_delete,name='lesson-delete'),
+    
 ]

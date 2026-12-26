@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }}{% endblock title %}
+
+{% block content %}
+{% if not course.is_published %}<p>Draft</p>{% endif %}
+<h1>{{ course.title }}</h1>
+<img src="{{ course.photo.url }}" alt="{{ course.title }}" width="400">
+<p>{{ course.description|linebreaks }}</p>
+<p>Category: {{ course.category.name }}</p>
+<p>Level: {{ course.get_level_display }}</p>
+<p>Price: {% if course.price == 0 %}FREE{% else %}{{ course.price }} somoni{% endif %}</p>
+<p>Teacher: {{ course.teacher.username }}</p>
+<p>Views: {{ course.views }}</p>
+{% if error %}<p>{{ error }}</p>{% endif %}
+{% if course.teacher == request.user %}
+<a href="{% url 'lesson-create' course.pk %}">+ Add a lesson</a>
+<a href="{% url 'course-update' course.pk %}">Edit</a>
+<a href="{% url 'course-delete' course.pk %}">Delete</a>
+<form method="post" action="{% url 'course-publish' course.pk %}">
+    {% csrf_token %}
+    <button type="submit">{% if course.is_published %}Unpublish{% else %}Publish{% endif %}</button>
+</form>
+{% endif %}
+<h2>Lessons</h2>
+{% for lesson in lessons %}
+<p>
+    {{ lesson.number }}. {{ lesson.title }}
+    {% if course.teacher == request.user %}
+    <a href="{% url 'lesson-update' lesson.pk %}">Edit</a>
+    <a href="{% url 'lesson-delete' lesson.pk %}">Delete</a>
+    {% endif %}
+</p>
+{% empty %}
+<p>No lessons yet</p>
+{% endfor %}
+
+{% endblock content %}

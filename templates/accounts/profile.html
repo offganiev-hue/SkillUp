@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Profile{% endblock title %}
+
+{% block content %}
+<h1>{{ request.user.username }}</h1>
+{% if request.user.avatar %}
+<img src="{{ request.user.avatar.url }}" alt="avatar" width="120">
+{% endif %}
+<p>Email: {{ request.user.email }}</p>
+<p>Phone: {{ request.user.phone}}</p>
+<p>City: {{ request.user.get_city_display}}</p>
+<p>Bio: {{ request.user.bio}}</p>
+
+<a href="{% url "profile-edit" %}">edit profile</a>
+{% endblock content %}
