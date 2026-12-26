@@ -46,7 +46,7 @@ def register_view(request):
             
         user = User.objects.create_user(username=username,email=email,password=password2,is_active=False)
         send_code(user)
-        return redirect('verify',user.pk)
+        return redirect('verify-code',user.pk)
     return render(request,'accounts/register.html')
 
 def verify_email(request,pk):
@@ -54,7 +54,9 @@ def verify_email(request,pk):
     email_code = user.codes.last()
     if request.method == "POST":
         error =None
-        if timezone.now() - email_code.created_at > timedelta(minutes=10):
+        if not email_code:
+            error = 'no code send to this user'
+        elif timezone.now() - email_code.created_at > timedelta(minutes=10):
              error = 'the time for this code passed send code again'
         elif email_code.code != request.POST.get('code','').strip():
             error = 'wrong code'
@@ -73,7 +75,7 @@ def resend_code(request,pk):
     user  = get_object_or_404(User,pk=pk,is_active=False,last_login=None)
     if request.method == "POST":
         send_code(user)
-    return redirect('verify',pk)
+    return redirect('verify-code',pk)
   
   
   
@@ -88,13 +90,13 @@ def login_view(request):
         error = None
         if not username or not password:
             error = 'all field are requared'
-            
-        user = authenticate(request,username=username,password=password)
-        if not user:
-            error = 'username or password wrong'
         else:
-            login(request,user=user)
-            return redirect('home')
+            user = authenticate(request,username=username,password=password)
+            if not user:
+                error = 'username or password wrong'
+            else:
+                login(request,user=user)
+                return redirect('home')
         if error:
             
             return render(request,'accounts/login.html',{'error':error  ,'username':username})
@@ -107,3 +109,41 @@ def logout_view(request):
         logout(request)
         
     return redirect('login')
+
+
+def password_reset(request):
+    if request.method == "POST":
+        email=request.POST.get('email','').strip()
+        user = User.objects.filter(email=email).first()
+        if not user:
+            error = 'no user with this email'
+            return render(request,'accounts/password_reset.html',{'error':error})
+        else:
+            send_code(user)
+            return redirect('password-reset-confirm',user.pk)
+        
+    return render(request,'accounts/password_reset.html')
+def password_reset_confirm(request,pk):
+    user = get_object_or_404(User,pk=pk,is_active=True)
+    email_code = user.codes.last()
+    if request.method == "POST":
+        error=None
+        if not email_code:
+            error = 'no code send to this user'
+        elif timezone.now() - email_code.created_at > timedelta(minutes=10):
+             error = 'the time for this code passed send code again'
+        elif email_code.code != request.POST.get('code','').strip():
+            error = 'wrong code'
+        elif request.POST.get('password','') != request.POST.get('password2',''):
+            error = 'passwords doest mutch'
+        else:
+            try:
+                validate_password(request.POST.get('password',''))
+            except:
+                error = 'password is not strong enough'
+        if error:
+            return render(request,'accounts/password_reset_confirm.html',{'error':error,'pk':pk})
+        user.set_password(request.POST.get('password',''))
+        user.save()
+        return redirect('login')
+    return render(request,'accounts/password_reset_confirm.html',{'pk':pk})
