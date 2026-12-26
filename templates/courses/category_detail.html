@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category.name }}{% endblock title %}
+
+{% block content %}
+<p><a href="{% url 'categories' %}">← Categories</a></p>
+<h1>{{ category.name }}</h1>
+{% for course in courses %}
+<div>
+    <img src="{{ course.photo.url }}" alt="{{ course.title }}" width="200">
+    <h2><a href="{% url 'course-detail' course.pk %}">{{ course.title }}</a></h2>
+    <p>{% if course.price == 0 %}FREE{% else %}{{ course.price }} somoni{% endif %}</p>
+</div>
+{% empty %}
+<p>No courses yet</p>
+{% endfor %}
+{% endblock content %}

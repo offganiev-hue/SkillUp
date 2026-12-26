@@ -6,8 +6,34 @@ from .models import *
 
 # Create your views here.
 def home(request):
-    courses = Course.objects.filter(is_published=True).order_by('-created_at')
-    return render(request,'courses/home.html',{'courses':courses})
+
+    courses = Course.objects.filter(is_published=True).select_related('category', 'teacher')
+
+    q = request.GET.get('q', '').strip()
+    if q:
+        courses = courses.filter(title__icontains=q)
+
+    category = request.GET.get('category', '')
+    if category.isdigit():
+        courses = courses.filter(category_id=category)
+
+    level = request.GET.get('level', '')
+    if level:
+        courses = courses.filter(level=level)
+
+    if request.GET.get('free'):
+        courses = courses.filter(price=0)
+
+    max_price = request.GET.get('max_price', '')
+    if max_price.isdigit():
+        courses = courses.filter(price__lte=max_price)
+
+    if request.GET.get('sort') == 'cheap':
+        courses = courses.order_by('price')
+    else:
+        courses = courses.order_by('-created_at')
+
+    return render(request, 'courses/home.html', {'courses': courses,'categories': Category.objects.all()})
 @login_required
 def course_create(request):
     if request.method == 'POST':
@@ -29,7 +55,10 @@ def course_detail(request, pk):
     course.views += 1
     course.save()
     is_enrolled = request.user.is_authenticated and course.enrollments.filter(user=request.user).exists()
-    return render(request, 'courses/course_detail.html', {'course': course, 'lessons': lessons, 'is_enrolled': is_enrolled})
+    reviews = course.reviews.select_related('author').order_by('-created_at')
+    can_review = is_enrolled and not course.reviews.filter(author=request.user).exists()
+    return render(request, 'courses/course_detail.html', 
+                  {'course': course,'lessons': lessons,'is_enrolled': is_enrolled,'reviews': reviews,'can_review': can_review,'review_form': ReviewForm(),})
 @login_required
 def course_update(request, pk):
     course = get_object_or_404(Course, pk=pk, teacher=request.user)
@@ -127,4 +156,40 @@ def lesson_detail(request, pk):
 def my_courses(request):
     courses = Course.objects.filter(teacher=request.user).order_by('-created_at')
     return render(request, 'courses/my_courses.html', {'courses': courses})
-  
+
+
+def categories(request):
+    categories = Category.objects.order_by('name')
+    for c in categories:
+        c.total = c.courses.filter(is_published=True).count()
+    return render(request, 'courses/categories.html', {'categories': categories})
+
+
+def category_detail(request, pk):
+    category = get_object_or_404(Category, pk=pk)
+    courses = category.courses.filter(is_published=True).order_by('-created_at')
+    return render(request, 'courses/category_detail.html', {'category': category, 'courses': courses})
+
+
+@login_required
+def review_create(request, pk):
+    course = get_object_or_404(Course, pk=pk)
+    is_enrolled = course.enrollments.filter(user=request.user).exists()
+    already = course.reviews.filter(author=request.user).exists()
+    if request.method == 'POST' and course.teacher != request.user and is_enrolled and not already:
+        form = ReviewForm(request.POST)
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.author = request.user
+            review.course = course
+            review.save()
+    return redirect('course-detail', pk=course.pk)
+
+
+@login_required
+def review_delete(request, pk):
+    review = get_object_or_404(Review, pk=pk, author=request.user)
+    course = review.course
+    if request.method == 'POST':
+        review.delete()
+    return redirect('course-detail', pk=course.pk)

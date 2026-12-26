@@ -11,4 +11,9 @@ class LessonForm(forms.ModelForm):
     class Meta:
         model = Lesson
         fields = ['number','title','content','video_url']
-    
+
+
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ['rating','text']

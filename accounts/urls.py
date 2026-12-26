@@ -10,6 +10,7 @@ urlpatterns = [
     path('password-reset-confirm/<int:pk>/',password_reset_confirm,name='password-reset-confirm'),
     path('profile/',profile,name='profile'),
     path('profile-edit/',profileEdit,name='profile-edit'),
+    path('teacher/<int:pk>/',teacher_detail,name='teacher-detail'),
     
     
     

@@ -8,6 +8,7 @@ from datetime import timedelta
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.decorators import login_required
 from .forms import ProfileForm
+from courses.models import Review
 # Create your views here.
 def send_code(user):
     code = str(secrets.randbelow(900000)+100000)
@@ -168,3 +169,25 @@ def profileEdit(request):
         form = ProfileForm(instance=user)
 
     return render(request, 'accounts/profile-edit.html', {'form': form})
+
+
+def teacher_detail(request, pk):
+    teacher = get_object_or_404(User, pk=pk, is_active=True)
+    courses = teacher.courses.filter(is_published=True).order_by('-created_at')
+
+    students = 0
+    for course in courses:
+        students += course.enrollments.count()
+
+    reviews = Review.objects.filter(course__in=courses).select_related('course', 'author').order_by('-created_at')
+    ratings = [review.rating for review in reviews]
+    rating = round(sum(ratings) / len(ratings), 1) if ratings else None
+
+    return render(request, 'accounts/teacher_detail.html', {
+        'teacher': teacher,
+        'courses': courses,
+        'students': students,
+        'rating': rating,
+        'reviews_count': len(ratings),
+        'reviews': reviews[:5],
+    })

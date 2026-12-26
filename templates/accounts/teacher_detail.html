@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}{{ teacher.username }}{% endblock title %}
+
+{% block content %}
+{% if teacher.avatar %}
+<img src="{{ teacher.avatar.url }}" alt="{{ teacher.username }}" width="120">
+{% endif %}
+<h1>{{ teacher.username }}</h1>
+{% if teacher.city %}<p>City: {{ teacher.get_city_display }}</p>{% endif %}
+{% if teacher.bio %}{{ teacher.bio|linebreaks }}{% endif %}
+<p>On SkillUp since {{ teacher.date_joined|date:"d.m.Y" }}</p>
+<p>Courses: {{ courses|length }} · Students: {{ students }}</p>
+<p>{% if rating %}⭐ {{ rating }} ({{ reviews_count }} reviews){% else %}No rating yet{% endif %}</p>
+
+<h2>Courses</h2>
+{% for course in courses %}
+<div>
+    <img src="{{ course.photo.url }}" alt="{{ course.title }}" width="200">
+    <h3><a href="{% url 'course-detail' course.pk %}">{{ course.title }}</a></h3>
+    <p>{% if course.price == 0 %}FREE{% else %}{{ course.price }} somoni{% endif %}</p>
+</div>
+{% empty %}
+<p>No courses yet</p>
+{% endfor %}
+
+<h2>Last reviews</h2>
+{% for review in reviews %}
+<div>
+    <p>
+        <strong>{{ review.author.username }}</strong> ⭐ {{ review.rating }} ·
+        <a href="{% url 'course-detail' review.course.pk %}">{{ review.course.title }}</a>
+    </p>
+    {{ review.text|linebreaks }}
+</div>
+{% empty %}
+<p>No reviews yet</p>
+{% endfor %}
+{% endblock content %}

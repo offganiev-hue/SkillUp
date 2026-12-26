@@ -10,7 +10,7 @@
 <p>Category: {{ course.category.name }}</p>
 <p>Level: {{ course.get_level_display }}</p>
 <p>Price: {% if course.price == 0 %}FREE{% else %}{{ course.price }} somoni{% endif %}</p>
-<p>Teacher: {{ course.teacher.username }}</p>
+<p>Teacher: <a href="{% url 'teacher-detail' course.teacher.pk %}">{{ course.teacher.username }}</a></p>
 <p>Views: {{ course.views }}</p>
 {% if error %}<p>{{ error }}</p>{% endif %}
 {% if course.teacher == request.user %}
@@ -46,6 +46,33 @@
 </p>
 {% empty %}
 <p>No lessons yet</p>
+{% endfor %}
+
+<h2>Reviews</h2>
+{% if can_review %}
+<form method="post" action="{% url 'review-create' course.pk %}">
+    {% csrf_token %}
+    {{ review_form.as_p }}
+    <button type="submit">Send review</button>
+</form>
+{% endif %}
+{% for review in reviews %}
+<div>
+    <p>
+        <strong>{{ review.author.username }}</strong>
+        {% for n in "12345" %}{% if forloop.counter <= review.rating %}⭐{% else %}☆{% endif %}{% endfor %}
+        {{ review.created_at|date:"d.m.Y" }}
+    </p>
+    {{ review.text|linebreaks }}
+    {% if review.author == request.user %}
+    <form method="post" action="{% url 'review-delete' review.pk %}">
+        {% csrf_token %}
+        <button type="submit">Delete review</button>
+    </form>
+    {% endif %}
+</div>
+{% empty %}
+<p>No reviews yet</p>
 {% endfor %}
 
 {% endblock content %}
