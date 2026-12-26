@@ -21,11 +21,24 @@
     {% csrf_token %}
     <button type="submit">{% if course.is_published %}Unpublish{% else %}Publish{% endif %}</button>
 </form>
+{% elif is_enrolled %}
+<p>✅ You are enrolled</p>
+{% elif request.user.is_authenticated %}
+<form method="post" action="{% url 'enroll' course.pk %}">
+    {% csrf_token %}
+    <button type="submit">{% if course.price == 0 %}Enroll for free{% else %}Enroll for {{ course.price }} somoni{% endif %}</button>
+</form>
+{% else %}
+<p><a href="{% url 'login' %}">Log in to enroll</a></p>
 {% endif %}
 <h2>Lessons</h2>
 {% for lesson in lessons %}
 <p>
-    {{ lesson.number }}. {{ lesson.title }}
+    {% if is_enrolled or course.teacher == request.user %}
+    <a href="{% url 'lesson-detail' lesson.pk %}">{{ lesson.number }}. {{ lesson.title }}</a>
+    {% else %}
+    🔒 {{ lesson.number }}. {{ lesson.title }}
+    {% endif %}
     {% if course.teacher == request.user %}
     <a href="{% url 'lesson-update' lesson.pk %}">Edit</a>
     <a href="{% url 'lesson-delete' lesson.pk %}">Delete</a>

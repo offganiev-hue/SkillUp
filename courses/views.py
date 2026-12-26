@@ -28,7 +28,8 @@ def course_detail(request, pk):
         raise Http404("Course not found")
     course.views += 1
     course.save()
-    return render(request, 'courses/course_detail.html', {'course': course, 'lessons': lessons})
+    is_enrolled = request.user.is_authenticated and course.enrollments.filter(user=request.user).exists()
+    return render(request, 'courses/course_detail.html', {'course': course, 'lessons': lessons, 'is_enrolled': is_enrolled})
 @login_required
 def course_update(request, pk):
     course = get_object_or_404(Course, pk=pk, teacher=request.user)
@@ -74,10 +75,12 @@ def lesson_create(request, pk):
 def course_publish(request, pk):
     course = get_object_or_404(Course, pk=pk, teacher=request.user)
     if request.method == 'POST':
-        course.is_published = True
+        if not course.is_published and not course.lessons.exists():
+            return render(request, 'courses/course_detail.html', {'course': course,'lessons': course.lessons.order_by('number'),'error': 'Cannot publish a course without lessons.'})
+        course.is_published = not course.is_published
         course.save()
         return redirect('course-detail', pk=course.pk)
-    return render(request, 'courses/course_publish.html', {'course': course})
+    return redirect('course-detail', pk=course.pk)
 
 @login_required
 def lesson_update(request, pk):
@@ -105,4 +108,28 @@ def lesson_delete(request, pk):
         lesson.delete()
         return redirect('course-detail', pk=course.pk)
     return render(request, 'courses/lesson_delete.html', {'lesson': lesson, 'course': course})
-    
+
+
+@login_required
+def lesson_detail(request, pk):
+    lesson = get_object_or_404(Lesson, pk=pk)
+    course = lesson.course
+    is_enrolled = course.enrollments.filter(user=request.user).exists()
+    # only the teacher and enrolled students can open a lesson
+    if course.teacher != request.user and not is_enrolled:
+        return redirect('course-detail', pk=course.pk)
+
+    # ids of the lessons of this course that I finished
+    done_ids = list(request.user.completed_lessons.filter(lesson__course=course).values_list('lesson_id', flat=True))
+    previous = course.lessons.filter(number__lt=lesson.number).order_by('-number').first()
+    next_lesson = course.lessons.filter(number__gt=lesson.number).order_by('number').first()
+    return render(request, 'courses/lesson_detail.html', {
+        'lesson': lesson,
+        'course': course,
+        'lessons': course.lessons.order_by('number'),
+        'is_enrolled': is_enrolled,
+        'is_done': lesson.pk in done_ids,
+        'done_ids': done_ids,
+        'previous': previous,
+        'next_lesson': next_lesson,
+    })

@@ -6,7 +6,7 @@
 {% for course in courses %}
     <div>
         <img src="{{course.photo.url}}" alt="{{course.title}}" width="200">
-        <h2><a href="{% url 'course-detail' course.pk %}">{{ course.title }}</a></h2>
+        <h2><a href="{% url 'course-detail' course.pk %}">{{ course.title }}</a></h2>   
         <p>{{ course.description }}</p>
     </div>
     {% empty %}

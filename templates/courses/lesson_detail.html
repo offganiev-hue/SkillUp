@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}{{ lesson.title }}{% endblock title %}
+
+{% block content %}
+<p><a href="{% url 'course-detail' course.pk %}">← {{ course.title }}</a></p>
+<h1>{{ lesson.number }}. {{ lesson.title }}</h1>
+<div>{{ lesson.content|linebreaks }}</div>
+{% if lesson.video_url %}
+<p><a href="{{ lesson.video_url }}" target="_blank" rel="noopener">Watch the video</a></p>
+{% endif %}
+
+{% if is_enrolled %}
+<form method="post" action="{% url 'lesson-done' lesson.pk %}">
+    {% csrf_token %}
+    <button type="submit">{% if is_done %}Not done{% else %}✅ Mark as done{% endif %}</button>
+</form>
+{% endif %}
+
+<p>
+    {% if previous %}<a href="{% url 'lesson-detail' previous.pk %}">← Previous</a>{% endif %}
+    {% if next_lesson %}<a href="{% url 'lesson-detail' next_lesson.pk %}">Next →</a>{% endif %}
+</p>
+
+<h2>All lessons</h2>
+{% for item in lessons %}
+<p>
+    {% if item.pk in done_ids %}✅{% endif %}
+    {% if item.pk == lesson.pk %}
+    <strong>{{ item.number }}. {{ item.title }}</strong>
+    {% else %}
+    <a href="{% url 'lesson-detail' item.pk %}">{{ item.number }}. {{ item.title }}</a>
+    {% endif %}
+</p>
+{% endfor %}
+{% endblock content %}

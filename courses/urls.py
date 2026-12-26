@@ -10,5 +10,5 @@ urlpatterns = [
     path('lesson-create/<int:pk>/',lesson_create,name='lesson-create'),
     path('lesson-update/<int:pk>/',lesson_update,name='lesson-update'),
     path('lesson-delete/<int:pk>/',lesson_delete,name='lesson-delete'),
-    
+    path('lesson/<int:pk>/',lesson_detail,name='lesson-detail'),
 ]
