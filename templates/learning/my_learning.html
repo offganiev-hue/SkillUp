@@ -1,15 +1,29 @@
 {% extends "base.html" %}
+
 {% block title %}My learning{% endblock title %}
+
 {% block content %}
-<h1>My learning</h1>
-{% for e in enrollments %}
-<div>
-    <h2><a href="{% url 'course-detail' e.course.pk %}">{{ e.course.title }}</a></h2>
-    <progress value="{{ e.percent }}" max="100"></progress>
-    <p>{{ e.done }} of {{ e.total }} lessons ({{ e.percent }}%)</p>
-    {% if e.percent == 100 %}<p>🏆 Completed</p>{% endif %}
+<div class="page-head"><h1>My learning</h1></div>
+{% if enrollments %}
+<div class="cards">
+    {% for e in enrollments %}
+    <article class="card">
+        <img src="{{ e.course.photo.url }}" alt="" loading="lazy">
+        <div class="card-body">
+            <h3><a href="{% url 'course-detail' e.course.pk %}">{{ e.course.title }}</a></h3>
+            <progress value="{{ e.percent }}" max="100" aria-label="Progress"></progress>
+            <div class="card-foot">
+                <span class="muted">{{ e.done }} of {{ e.total }} lessons ({{ e.percent }}%)</span>
+                {% if e.percent == 100 %}<span class="tag free">🏆 Completed</span>{% endif %}
+            </div>
+        </div>
+    </article>
+    {% endfor %}
 </div>
-{% empty %}
-<p>You are not learning anything yet. <a href="{% url 'home' %}">Find a course</a></p>
-{% endfor %}
+{% else %}
+<div class="empty">
+    <p>You are not learning anything yet</p>
+    <a class="button" href="{% url 'course-list' %}">Find a course</a>
+</div>
+{% endif %}
 {% endblock content %}

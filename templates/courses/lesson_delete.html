@@ -3,11 +3,15 @@
 {% block title %}Delete lesson{% endblock title %}
 
 {% block content %}
-<h1>Are you sure?</h1>
-<p>Delete "{{ lesson.title }}"?</p>
-<form method="post">
-    {% csrf_token %}
-    <button type="submit">Delete</button>
-    <a href="{% url 'course-detail' lesson.course.pk %}">Cancel</a>
-</form>
+<div class="form-page">
+    <form class="panel" method="post">
+        {% csrf_token %}
+        <h1>Are you sure?</h1>
+        <p>The lesson "{{ lesson.title }}" will be deleted.</p>
+        <div class="actions">
+            <button class="danger" type="submit">Delete</button>
+            <a class="button plain" href="{% url 'course-detail' lesson.course.pk %}">Cancel</a>
+        </div>
+    </form>
+</div>
 {% endblock content %}

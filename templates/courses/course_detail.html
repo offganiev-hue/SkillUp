@@ -3,76 +3,108 @@
 {% block title %}{{ course.title }}{% endblock title %}
 
 {% block content %}
-{% if not course.is_published %}<p>Draft</p>{% endif %}
-<h1>{{ course.title }}</h1>
-<img src="{{ course.photo.url }}" alt="{{ course.title }}" width="400">
-<p>{{ course.description|linebreaks }}</p>
-<p>Category: {{ course.category.name }}</p>
-<p>Level: {{ course.get_level_display }}</p>
-<p>Price: {% if course.price == 0 %}FREE{% else %}{{ course.price }} somoni{% endif %}</p>
-<p>Teacher: <a href="{% url 'teacher-detail' course.teacher.pk %}">{{ course.teacher.username }}</a></p>
-<p>Views: {{ course.views }}</p>
-{% if error %}<p>{{ error }}</p>{% endif %}
-{% if course.teacher == request.user %}
-<a href="{% url 'lesson-create' course.pk %}">+ Add a lesson</a>
-<a href="{% url 'course-update' course.pk %}">Edit</a>
-<a href="{% url 'course-delete' course.pk %}">Delete</a>
-<form method="post" action="{% url 'course-publish' course.pk %}">
-    {% csrf_token %}
-    <button type="submit">{% if course.is_published %}Unpublish{% else %}Publish{% endif %}</button>
-</form>
-{% elif is_enrolled %}
-<p>✅ You are enrolled</p>
-{% elif request.user.is_authenticated %}
-<form method="post" action="{% url 'enroll' course.pk %}">
-    {% csrf_token %}
-    <button type="submit">{% if course.price == 0 %}Enroll for free{% else %}Enroll for {{ course.price }} somoni{% endif %}</button>
-</form>
-{% else %}
-<p><a href="{% url 'login' %}">Log in to enroll</a></p>
-{% endif %}
-<h2>Lessons</h2>
-{% for lesson in lessons %}
-<p>
-    {% if is_enrolled or course.teacher == request.user %}
-    <a href="{% url 'lesson-detail' lesson.pk %}">{{ lesson.number }}. {{ lesson.title }}</a>
-    {% else %}
-    🔒 {{ lesson.number }}. {{ lesson.title }}
-    {% endif %}
-    {% if course.teacher == request.user %}
-    <a href="{% url 'lesson-update' lesson.pk %}">Edit</a>
-    <a href="{% url 'lesson-delete' lesson.pk %}">Delete</a>
-    {% endif %}
-</p>
-{% empty %}
-<p>No lessons yet</p>
-{% endfor %}
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+<div class="course">
+    <div class="course-head">
+        <div class="actions">
+            {% if not course.is_published %}<span class="tag draft">Draft</span>{% endif %}
+            <a class="tag" href="{% url 'category-detail' course.category.pk %}">{{ course.category.name }}</a>
+            {% if course.level %}<span class="tag">{{ course.get_level_display }}</span>{% endif %}
+        </div>
+        <h1>{{ course.title }}</h1>
+        <div>{{ course.description|linebreaks }}</div>
+        {% if course.teacher == request.user %}
+        <div class="actions toolbar">
+            <a class="button small" href="{% url 'lesson-create' course.pk %}">+ Add a lesson</a>
+            <a class="button plain small" href="{% url 'course-update' course.pk %}">Edit</a>
+            <form method="post" action="{% url 'course-publish' course.pk %}">
+                {% csrf_token %}
+                <button class="plain small" type="submit">{% if course.is_published %}Unpublish{% else %}Publish{% endif %}</button>
+            </form>
+            <a class="button danger small" href="{% url 'course-delete' course.pk %}">Delete</a>
+        </div>
+        {% endif %}
+    </div>
 
-<h2>Reviews</h2>
-{% if can_review %}
-<form method="post" action="{% url 'review-create' course.pk %}">
-    {% csrf_token %}
-    {{ review_form.as_p }}
-    <button type="submit">Send review</button>
-</form>
-{% endif %}
-{% for review in reviews %}
-<div>
-    <p>
-        <strong>{{ review.author.username }}</strong>
-        {% for n in "12345" %}{% if forloop.counter <= review.rating %}⭐{% else %}☆{% endif %}{% endfor %}
-        {{ review.created_at|date:"d.m.Y" }}
-    </p>
-    {{ review.text|linebreaks }}
-    {% if review.author == request.user %}
-    <form method="post" action="{% url 'review-delete' review.pk %}">
-        {% csrf_token %}
-        <button type="submit">Delete review</button>
-    </form>
-    {% endif %}
+    <aside class="panel course-side">
+        <img src="{{ course.photo.url }}" alt="{{ course.title }}">
+        <div>
+            <p class="big-price">{% if course.price == 0 %}<span class="tag free">FREE</span>{% else %}{{ course.price|floatformat:"0g" }} somoni{% endif %}</p>
+            {% if course.teacher == request.user %}
+            <p class="enrolled">This is your course</p>
+            {% elif is_enrolled %}
+            <p class="enrolled">✅ You are enrolled</p>
+            {% elif request.user.is_authenticated %}
+            <form method="post" action="{% url 'enroll' course.pk %}">
+                {% csrf_token %}
+                <button class="yellow wide" type="submit">{% if course.price == 0 %}Enroll for free{% else %}Enroll for {{ course.price|floatformat:"0g" }} somoni{% endif %}</button>
+            </form>
+            {% else %}
+            <a class="button yellow wide" href="{% url 'login' %}">Log in to enroll</a>
+            {% endif %}
+            <dl class="facts">
+                <dt>Teacher</dt><dd><a href="{% url 'teacher-detail' course.teacher.pk %}">{{ course.teacher.username }}</a></dd>
+                <dt>Lessons</dt><dd>{{ lessons|length }}</dd>
+                <dt>Views</dt><dd>{{ course.views }}</dd>
+                <dt>Added</dt><dd>{{ course.created_at|date:"d.m.Y" }}</dd>
+            </dl>
+        </div>
+    </aside>
+
+    <div class="course-main stack">
+        <section class="panel">
+            <h2>Lessons</h2>
+            {% if lessons %}
+            <ul class="lessons">
+                {% for lesson in lessons %}
+                <li>
+                    {% if is_enrolled or course.teacher == request.user %}
+                    <a class="name" href="{% url 'lesson-detail' lesson.pk %}">{{ lesson.number }}. {{ lesson.title }}</a>
+                    {% else %}
+                    <span class="name locked">🔒 {{ lesson.number }}. {{ lesson.title }}</span>
+                    {% endif %}
+                    {% if course.teacher == request.user %}
+                    <span class="actions">
+                        <a class="button plain small" href="{% url 'lesson-update' lesson.pk %}">Edit</a>
+                        <a class="button danger small" href="{% url 'lesson-delete' lesson.pk %}">Delete</a>
+                    </span>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="muted">No lessons yet</p>
+            {% endif %}
+        </section>
+
+        <section class="panel">
+            <h2>Reviews</h2>
+            {% if can_review %}
+            <form class="form review-form" method="post" action="{% url 'review-create' course.pk %}">
+                {% csrf_token %}
+                {{ review_form.as_p }}
+                <button type="submit">Send review</button>
+            </form>
+            {% endif %}
+            {% for review in reviews %}
+            <div class="review">
+                <div class="review-head">
+                    <strong>{{ review.author.username }}</strong>
+                    <span class="stars" role="img" aria-label="{{ review.rating }} of 5">{% for n in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+                    <span class="muted">{{ review.created_at|date:"d.m.Y" }}</span>
+                </div>
+                {{ review.text|linebreaks }}
+                {% if review.author == request.user %}
+                <form method="post" action="{% url 'review-delete' review.pk %}">
+                    {% csrf_token %}
+                    <button class="danger small" type="submit">Delete review</button>
+                </form>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p class="muted">No reviews yet</p>
+            {% endfor %}
+        </section>
+    </div>
 </div>
-{% empty %}
-<p>No reviews yet</p>
-{% endfor %}
-
 {% endblock content %}

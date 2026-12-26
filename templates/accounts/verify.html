@@ -1,18 +1,23 @@
 {% extends "base.html" %}
-{% block title %}Verify Email{% endblock title %}
+
+{% block title %}Confirm your email{% endblock title %}
 
 {% block content %}
-{% if error %}
-<p>
-    {{error}}
-{% endif %}
-<form method="post">
-    {% csrf_token %}
-    <input type="text" name="code">
-    <button type="submit">Verify Email</button>
-</form>
-<form action="{% url "resend-code" pk %}" method="post">
-    {% csrf_token %}
-    <button type="submit">Resend Code</button>
-</form>
+<div class="form-page">
+    <h1>Confirm your email</h1>
+    <form class="form panel" method="post">
+        {% csrf_token %}
+        {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+        <p class="muted">We sent a 6-digit code to your email. It works for 10 minutes.</p>
+        <p>
+            <label for="code">Code</label>
+            <input type="text" name="code" id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+        </p>
+        <button class="wide" type="submit">Confirm</button>
+    </form>
+    <form class="after" action="{% url 'resend-code' pk %}" method="post">
+        {% csrf_token %}
+        <button class="plain" type="submit">Send a new code</button>
+    </form>
+</div>
 {% endblock content %}

@@ -3,14 +3,27 @@
 {% block title %}Profile{% endblock title %}
 
 {% block content %}
-<h1>{{ request.user.username }}</h1>
-{% if request.user.avatar %}
-<img src="{{ request.user.avatar.url }}" alt="avatar" width="120">
-{% endif %}
-<p>Email: {{ request.user.email }}</p>
-<p>Phone: {{ request.user.phone}}</p>
-<p>City: {{ request.user.get_city_display}}</p>
-<p>Bio: {{ request.user.bio}}</p>
-
-<a href="{% url "profile-edit" %}">edit profile</a>
+<div class="form-page large stack">
+    <section class="panel person">
+        {% if request.user.avatar %}
+        <img class="avatar" src="{{ request.user.avatar.url }}" alt="avatar">
+        {% else %}
+        <span class="avatar" aria-hidden="true">{{ request.user.username|first|upper }}</span>
+        {% endif %}
+        <div>
+            <h1>{{ request.user.username }}</h1>
+            <p class="muted">{{ request.user.get_full_name }}</p>
+        </div>
+        <a class="button plain" href="{% url 'profile-edit' %}">Edit profile</a>
+    </section>
+    <section class="panel">
+        <h2>About me</h2>
+        <dl class="facts flat">
+            <dt>Email</dt><dd>{{ request.user.email }}</dd>
+            <dt>Phone</dt><dd>{{ request.user.phone|default:"—" }}</dd>
+            <dt>City</dt><dd>{{ request.user.get_city_display|default:"—" }}</dd>
+            <dt>Bio</dt><dd>{{ request.user.bio|default:"—" }}</dd>
+        </dl>
+    </section>
+</div>
 {% endblock content %}

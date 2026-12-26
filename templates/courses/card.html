@@ -1,0 +1,17 @@
+<article class="card">
+    <img src="{{ course.photo.url }}" alt="" loading="lazy">
+    <div class="card-body">
+        <h3><a href="{% url 'course-detail' course.pk %}">{{ course.title }}</a></h3>
+        {% if not short %}
+        <p class="muted">{{ course.category.name }} · {{ course.teacher.username }}</p>
+        {% endif %}
+        <div class="card-foot">
+            {% if course.price == 0 %}
+            <span class="tag free">FREE</span>
+            {% else %}
+            <span class="price">{{ course.price|floatformat:"0g" }} somoni</span>
+            {% endif %}
+            {% if course.level %}<span class="tag">{{ course.get_level_display }}</span>{% endif %}
+        </div>
+    </div>
+</article>

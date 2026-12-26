@@ -3,15 +3,15 @@
 {% block title %}{{ category.name }}{% endblock title %}
 
 {% block content %}
-<p><a href="{% url 'categories' %}">← Categories</a></p>
-<h1>{{ category.name }}</h1>
-{% for course in courses %}
-<div>
-    <img src="{{ course.photo.url }}" alt="{{ course.title }}" width="200">
-    <h2><a href="{% url 'course-detail' course.pk %}">{{ course.title }}</a></h2>
-    <p>{% if course.price == 0 %}FREE{% else %}{{ course.price }} somoni{% endif %}</p>
+<a class="back" href="{% url 'categories' %}">← Categories</a>
+<div class="page-head"><h1>{{ category.name }}</h1></div>
+{% if courses %}
+<div class="cards">
+    {% for course in courses %}
+    {% include "courses/card.html" with short=True %}
+    {% endfor %}
 </div>
-{% empty %}
-<p>No courses yet</p>
-{% endfor %}
+{% else %}
+<div class="empty"><p>No courses in this category yet</p></div>
+{% endif %}
 {% endblock content %}

@@ -3,10 +3,17 @@
 {% block title %}Categories{% endblock title %}
 
 {% block content %}
-<h1>Categories</h1>
-{% for c in categories %}
-<p><a href="{% url 'category-detail' c.pk %}">{{ c.name }}</a> ({{ c.total }})</p>
-{% empty %}
-<p>No categories yet</p>
-{% endfor %}
+<div class="page-head"><h1>Categories</h1></div>
+{% if categories %}
+<div class="cards">
+    {% for c in categories %}
+    <article class="card category">
+        <h3><a href="{% url 'category-detail' c.pk %}">{{ c.name }}</a></h3>
+        <span class="tag">{{ c.total }} course{{ c.total|pluralize }}</span>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty"><p>No categories yet</p></div>
+{% endif %}
 {% endblock content %}

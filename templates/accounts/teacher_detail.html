@@ -3,37 +3,52 @@
 {% block title %}{{ teacher.username }}{% endblock title %}
 
 {% block content %}
-{% if teacher.avatar %}
-<img src="{{ teacher.avatar.url }}" alt="{{ teacher.username }}" width="120">
-{% endif %}
-<h1>{{ teacher.username }}</h1>
-{% if teacher.city %}<p>City: {{ teacher.get_city_display }}</p>{% endif %}
-{% if teacher.bio %}{{ teacher.bio|linebreaks }}{% endif %}
-<p>On SkillUp since {{ teacher.date_joined|date:"d.m.Y" }}</p>
-<p>Courses: {{ courses|length }} · Students: {{ students }}</p>
-<p>{% if rating %}⭐ {{ rating }} ({{ reviews_count }} reviews){% else %}No rating yet{% endif %}</p>
+<div class="stack">
+    <section class="panel person">
+        {% if teacher.avatar %}
+        <img class="avatar" src="{{ teacher.avatar.url }}" alt="{{ teacher.username }}">
+        {% else %}
+        <span class="avatar" aria-hidden="true">{{ teacher.username|first|upper }}</span>
+        {% endif %}
+        <div>
+            <h1>{{ teacher.username }}</h1>
+            <p class="muted">{% if teacher.city %}{{ teacher.get_city_display }} · {% endif %}On SkillUp since {{ teacher.date_joined|date:"d.m.Y" }}</p>
+            {% if teacher.bio %}<p>{{ teacher.bio|linebreaksbr }}</p>{% endif %}
+        </div>
+        <dl class="facts flat">
+            <dt>Courses</dt><dd>{{ courses|length }}</dd>
+            <dt>Students</dt><dd>{{ students }}</dd>
+            <dt>Rating</dt><dd>{% if rating %}⭐ {{ rating }} ({{ reviews_count }} review{{ reviews_count|pluralize }}){% else %}No rating yet{% endif %}</dd>
+        </dl>
+    </section>
 
-<h2>Courses</h2>
-{% for course in courses %}
-<div>
-    <img src="{{ course.photo.url }}" alt="{{ course.title }}" width="200">
-    <h3><a href="{% url 'course-detail' course.pk %}">{{ course.title }}</a></h3>
-    <p>{% if course.price == 0 %}FREE{% else %}{{ course.price }} somoni{% endif %}</p>
-</div>
-{% empty %}
-<p>No courses yet</p>
-{% endfor %}
+    <section>
+        <div class="page-head"><h2>Courses</h2></div>
+        {% if courses %}
+        <div class="cards">
+            {% for course in courses %}
+            {% include "courses/card.html" with short=True %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty"><p>No courses yet</p></div>
+        {% endif %}
+    </section>
 
-<h2>Last reviews</h2>
-{% for review in reviews %}
-<div>
-    <p>
-        <strong>{{ review.author.username }}</strong> ⭐ {{ review.rating }} ·
-        <a href="{% url 'course-detail' review.course.pk %}">{{ review.course.title }}</a>
-    </p>
-    {{ review.text|linebreaks }}
+    <section class="panel">
+        <h2>Last reviews</h2>
+        {% for review in reviews %}
+        <div class="review">
+            <div class="review-head">
+                <strong>{{ review.author.username }}</strong>
+                <span class="stars" role="img" aria-label="{{ review.rating }} of 5">{% for n in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+                <a href="{% url 'course-detail' review.course.pk %}">{{ review.course.title }}</a>
+            </div>
+            {{ review.text|linebreaks }}
+        </div>
+        {% empty %}
+        <p class="muted">No reviews yet</p>
+        {% endfor %}
+    </section>
 </div>
-{% empty %}
-<p>No reviews yet</p>
-{% endfor %}
 {% endblock content %}

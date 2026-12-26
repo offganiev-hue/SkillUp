@@ -1,15 +1,39 @@
 {% extends "base.html" %}
+
 {% block title %}My courses{% endblock title %}
+
 {% block content %}
-<h1>My courses</h1>
-{% for course in courses %}
-<div>
-    <h2><a href="{% url 'course-detail' course.pk %}">{{ course.title }}</a>
-    {% if not course.is_published %}(Draft){% endif %}</h2>
-    <a href="{% url 'course-update' course.pk %}">Edit</a>
-    <a href="{% url 'course-delete' course.pk %}">Delete</a>
+<div class="page-head">
+    <h1>My courses</h1>
+    <a class="button" href="{% url 'course-create' %}">+ Create a course</a>
 </div>
-{% empty %}
-<p>You have no courses yet</p>
-{% endfor %}
+{% if courses %}
+<div class="cards">
+    {% for course in courses %}
+    <article class="card {% if not course.is_published %}is-draft{% endif %}">
+        <img src="{{ course.photo.url }}" alt="" loading="lazy">
+        <div class="card-body">
+            <h3><a href="{% url 'course-detail' course.pk %}">{{ course.title }}</a></h3>
+            <p>
+                {% if course.is_published %}<span class="tag">Published</span>{% else %}<span class="tag draft">Draft</span>{% endif %}
+                <span class="muted">{{ course.views }} view{{ course.views|pluralize }}</span>
+            </p>
+            <div class="actions">
+                <a class="button plain small" href="{% url 'course-update' course.pk %}">Edit</a>
+                <form method="post" action="{% url 'course-publish' course.pk %}">
+                    {% csrf_token %}
+                    <button class="plain small" type="submit">{% if course.is_published %}Unpublish{% else %}Publish{% endif %}</button>
+                </form>
+                <a class="button danger small" href="{% url 'course-delete' course.pk %}">Delete</a>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+    <p>You have no courses yet</p>
+    <a class="button" href="{% url 'course-create' %}">Create your first course</a>
+</div>
+{% endif %}
 {% endblock content %}

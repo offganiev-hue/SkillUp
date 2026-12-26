@@ -3,11 +3,16 @@
 {% block title %}Lesson{% endblock title %}
 
 {% block content %}
-<h1>{{ course.title }}: lesson</h1>
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save</button>
-    <a href="{% url 'course-detail' course.pk %}">Cancel</a>
-</form>
+<div class="form-page large">
+    <a class="back" href="{% url 'course-detail' course.pk %}">← {{ course.title }}</a>
+    <h1>{% if form.instance.pk %}Edit lesson{% else %}New lesson{% endif %}</h1>
+    <form class="form panel" method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="actions">
+            <button type="submit">Save</button>
+            <a class="button plain" href="{% url 'course-detail' course.pk %}">Cancel</a>
+        </div>
+    </form>
+</div>
 {% endblock content %}

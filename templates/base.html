@@ -4,28 +4,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{% endblock title %}</title>
+    <title>{% block title %}{% endblock title %} · SkillUp</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-    <header>
-        <a href="{% url 'home' %}">SkillUp</a>
-        <a href="{% url 'categories' %}">Categories</a>
-        {% if request.user.is_authenticated %}
-        <p>username: {{request.user.username}}</p>
-       <form method="post" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit">logout</button>
-        </form>
-        <a href="{% url 'my-learning' %}">My learning</a>
-<a href="{% url 'my-courses' %}">My courses</a>
-        <a href="{% url 'course-create' %}">Create a course</a>
-        <a href="{% url 'profile' %}">profile</a>
-        {% else %}
-        <a href="{% url "register" %}">register</a>
-        <a href="{% url "login" %}">login</a>
-
-        {% endif %}
+    {% with page=request.resolver_match.url_name %}
+    <header class="site-header">
+        <div class="wrap">
+            <a class="logo" href="{% url 'home' %}">
+                <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+                    <rect x="1" y="15" width="6" height="10" rx="2" fill="#143d34"/>
+                    <rect x="10" y="8" width="6" height="17" rx="2" fill="#143d34"/>
+                    <rect x="19" y="1" width="6" height="24" rx="2" fill="#f6bd3a"/>
+                </svg>
+                SkillUp
+            </a>
+            <button class="menu-button plain small" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+            <nav class="nav" id="nav">
+                <a class="nav-link" href="{% url 'course-list' %}" {% if page == 'course-list' or page == 'home' %}aria-current="page"{% endif %}>Courses</a>
+                <a class="nav-link" href="{% url 'categories' %}" {% if page == 'categories' %}aria-current="page"{% endif %}>Categories</a>
+                {% if request.user.is_authenticated %}
+                <a class="nav-link" href="{% url 'my-learning' %}" {% if page == 'my-learning' %}aria-current="page"{% endif %}>My learning</a>
+                <a class="nav-link" href="{% url 'my-courses' %}" {% if page == 'my-courses' %}aria-current="page"{% endif %}>My courses</a>
+                <a class="nav-link push" href="{% url 'profile' %}" {% if page == 'profile' %}aria-current="page"{% endif %}>{{ request.user.username }}</a>
+                <a class="button small" href="{% url 'course-create' %}">+ Create a course</a>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="plain small" type="submit">Log out</button>
+                </form>
+                {% else %}
+                <a class="nav-link push" href="{% url 'login' %}" {% if page == 'login' %}aria-current="page"{% endif %}>Log in</a>
+                <a class="button small" href="{% url 'register' %}">Register</a>
+                {% endif %}
+            </nav>
+        </div>
     </header>
-    {% block content %}{% endblock content %}
+    {% endwith %}
+
+    {% block hero %}{% endblock hero %}
+    <main class="wrap">
+        {% block content %}{% endblock content %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">SkillUp · online courses</div>
+    </footer>
+
+    <script>
+        const menuButton = document.querySelector('.menu-button');
+        menuButton.addEventListener('click', () => {
+            const open = document.getElementById('nav').classList.toggle('open');
+            menuButton.setAttribute('aria-expanded', open);
+        });
+    </script>
 </body>
 </html>
