@@ -27,3 +27,17 @@ def lesson_done(request, pk):
         else:
             CompletedLesson.objects.create(user=request.user, lesson=lesson)
     return redirect('lesson-detail', pk=lesson.pk)
+
+
+@login_required
+def my_learning(request):
+    enrollments = request.user.enrollments.select_related('course').order_by('-created_at')
+
+    for e in enrollments:
+        e.total = e.course.lessons.count()
+        e.done = request.user.completed_lessons.filter(lesson__course=e.course).count()
+        e.percent = e.done * 100 // e.total if e.total else 0
+
+    return render(request, 'learning/my_learning.html', {'enrollments': enrollments})
+    
+    

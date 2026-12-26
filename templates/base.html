@@ -14,6 +14,8 @@
         {% csrf_token %}
         <button type="submit">logout</button>
         </form>
+        <a href="{% url 'my-learning' %}">My learning</a>
+<a href="{% url 'my-courses' %}">My courses</a>
         <a href="{% url 'course-create' %}">Create a course</a>
         <a href="{% url 'profile' %}">profile</a>
         {% else %}

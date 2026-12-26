@@ -115,21 +115,16 @@ def lesson_detail(request, pk):
     lesson = get_object_or_404(Lesson, pk=pk)
     course = lesson.course
     is_enrolled = course.enrollments.filter(user=request.user).exists()
-    # only the teacher and enrolled students can open a lesson
     if course.teacher != request.user and not is_enrolled:
         return redirect('course-detail', pk=course.pk)
 
-    # ids of the lessons of this course that I finished
     done_ids = list(request.user.completed_lessons.filter(lesson__course=course).values_list('lesson_id', flat=True))
     previous = course.lessons.filter(number__lt=lesson.number).order_by('-number').first()
     next_lesson = course.lessons.filter(number__gt=lesson.number).order_by('number').first()
-    return render(request, 'courses/lesson_detail.html', {
-        'lesson': lesson,
-        'course': course,
-        'lessons': course.lessons.order_by('number'),
-        'is_enrolled': is_enrolled,
-        'is_done': lesson.pk in done_ids,
-        'done_ids': done_ids,
-        'previous': previous,
-        'next_lesson': next_lesson,
-    })
+    return render(request, 'courses/lesson_detail.html', {'lesson': lesson,'course': course,'lessons': course.lessons.order_by('number'),'is_enrolled': is_enrolled,'is_done': lesson.pk in done_ids,'done_ids': done_ids,'previous': previous,'next_lesson': next_lesson,})
+
+@login_required
+def my_courses(request):
+    courses = Course.objects.filter(teacher=request.user).order_by('-created_at')
+    return render(request, 'courses/my_courses.html', {'courses': courses})
+  

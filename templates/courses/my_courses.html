@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}My courses{% endblock title %}
+{% block content %}
+<h1>My courses</h1>
+{% for course in courses %}
+<div>
+    <h2><a href="{% url 'course-detail' course.pk %}">{{ course.title }}</a>
+    {% if not course.is_published %}(Draft){% endif %}</h2>
+    <a href="{% url 'course-update' course.pk %}">Edit</a>
+    <a href="{% url 'course-delete' course.pk %}">Delete</a>
+</div>
+{% empty %}
+<p>You have no courses yet</p>
+{% endfor %}
+{% endblock content %}

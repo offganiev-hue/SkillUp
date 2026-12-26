@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}My learning{% endblock title %}
+{% block content %}
+<h1>My learning</h1>
+{% for e in enrollments %}
+<div>
+    <h2><a href="{% url 'course-detail' e.course.pk %}">{{ e.course.title }}</a></h2>
+    <progress value="{{ e.percent }}" max="100"></progress>
+    <p>{{ e.done }} of {{ e.total }} lessons ({{ e.percent }}%)</p>
+    {% if e.percent == 100 %}<p>🏆 Completed</p>{% endif %}
+</div>
+{% empty %}
+<p>You are not learning anything yet. <a href="{% url 'home' %}">Find a course</a></p>
+{% endfor %}
+{% endblock content %}
