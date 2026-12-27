@@ -176,22 +176,15 @@ def profileEdit(request):# ин фунуксия  профила едит мек
     return render(request, 'accounts/profile-edit.html', {'form': form})
 
 
-def teacher_detail(request, pk):
+def teacher_detail(request, pk): # малумот устод курси сохтахояшро нишон медихад ва стедентхояшро 
     teacher = get_object_or_404(User, pk=pk, is_active=True)
     courses = teacher.courses.filter(is_published=True).order_by('-created_at')
 
     students = 0
-    for course in courses:
-        students += course.enrollments.count()
+    for c in courses: 
+        students += c.enrollments.count()
 
     reviews = Review.objects.filter(course__teacher=teacher, course__is_published=True).select_related('course', 'author').order_by('-created_at')
     stats = reviews.aggregate(count=Count('id'), avg_rating=Avg('rating'))
 
-    return render(request, 'accounts/teacher_detail.html', {
-        'teacher': teacher,
-        'courses': courses,
-        'students': students,
-        'rating': stats['avg_rating'],
-        'reviews_count': stats['count'],
-        'reviews': reviews[:5],
-    })
+    return render(request, 'accounts/teacher_detail.html', {'teacher': teacher,'courses': courses,'students': students,'rating': stats['avg_rating'],'reviews_count': stats['count'],'reviews': reviews[:5],}) # вакте корбар ба сахифа даромад бояд ин кадар чи фиристода шавад ба сахифаи устод

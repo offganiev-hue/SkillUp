@@ -4,7 +4,7 @@ from .forms import *
 from .models import *
 
 # Create your views here.
-def home(request):
+def home(request):# фунуксияи асоси  дар ин фунуксия хам home нишон медихад ва дар инчо filter мекуни 
 
     courses = Course.objects.filter(is_published=True).select_related('category', 'teacher')
 
@@ -46,7 +46,7 @@ def course_create(request):
         form = CourseForm()
     return render(request,'courses/course_create.html',{'form':form})
 
-def course_detail(request, pk):
+def course_detail(request, pk): # ин фунуксияи малумоти курсро нишон медихад  
     course = get_object_or_404(Course, pk=pk)
     if course.teacher != request.user:
         course = get_object_or_404(Course, pk=pk, is_published=True)
@@ -66,7 +66,7 @@ def course_update(request, pk):
         if form.is_valid():
             form.save()
             return redirect('course-detail', pk=course.pk)
-    else:
+    else:   
         form = CourseForm(instance=course)
     return render(request, 'courses/course_create.html', {'form': form, 'course': course})
 

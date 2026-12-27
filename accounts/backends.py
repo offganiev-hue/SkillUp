@@ -10,8 +10,6 @@ class EmailOrUsername(ModelBackend):
             user = User.objects.filter(email__iexact=username).first()
         else:
             user = User.objects.filter(username=username).first()
-
-
         if user and user.check_password(password) and self.user_can_authenticate(user):
             return user
         
