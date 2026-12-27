@@ -1,4 +1,3 @@
-from django.http import Http404
 from django.shortcuts import render,redirect,get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .forms import *
@@ -49,9 +48,9 @@ def course_create(request):
 
 def course_detail(request, pk):
     course = get_object_or_404(Course, pk=pk)
+    if course.teacher != request.user:
+        course = get_object_or_404(Course, pk=pk, is_published=True)
     lessons = course.lessons.order_by('number')
-    if not course.is_published and course.teacher != request.user:
-        raise Http404("Course not found")
     course.views += 1
     course.save()
     is_enrolled = request.user.is_authenticated and course.enrollments.filter(user=request.user).exists()
@@ -119,7 +118,8 @@ def lesson_update(request, pk):
         form = LessonForm(request.POST, instance=lesson)
         if form.is_valid():
             number = form.cleaned_data['number']
-            if Lesson.objects.filter(course=course, number=number).exclude(pk=lesson.pk).exists():
+            same = Lesson.objects.filter(course=course, number=number).first()
+            if same and same != lesson:
                 form.add_error('number', 'This number is already used')
             else:
                 form.save()
@@ -147,7 +147,10 @@ def lesson_detail(request, pk):
     if course.teacher != request.user and not is_enrolled:
         return redirect('course-detail', pk=course.pk)
 
-    done_ids = list(request.user.completed_lessons.filter(lesson__course=course).values_list('lesson_id', flat=True))
+    done_ids = []
+    for completed in request.user.completed_lessons.filter(lesson__course=course):
+        done_ids.append(completed.lesson_id)
+
     previous = course.lessons.filter(number__lt=lesson.number).order_by('-number').first()
     next_lesson = course.lessons.filter(number__gt=lesson.number).order_by('number').first()
     return render(request, 'courses/lesson_detail.html', {'lesson': lesson,'course': course,'lessons': course.lessons.order_by('number'),'is_enrolled': is_enrolled,'is_done': lesson.pk in done_ids,'done_ids': done_ids,'previous': previous,'next_lesson': next_lesson,})
